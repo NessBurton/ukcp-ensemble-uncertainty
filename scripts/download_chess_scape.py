@@ -192,10 +192,10 @@ def main():
         print(f"    {rcp}/{member}/{subfolder}: {len(files)} matching files")
         urls.extend(files)
         
-        print(f"\n{len(urls)} files match the filters in total")
-        if not urls:
-            print("Nothing to do - check the folder names and the include/exclude strings.")
-            return
+    print(f"\n{len(urls)} files match the filters in total")
+    if not urls:
+        print("Nothing to do - check the folder names and the include/exclude strings.")
+        return
 
     sizes = []
     for u in urls:
