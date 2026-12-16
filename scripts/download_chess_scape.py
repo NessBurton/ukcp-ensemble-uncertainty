@@ -7,6 +7,7 @@
 import time # adds delay between requests to avoid overwhelming the server
 from pathlib import Path # provides an object-oriented interface for working with file paths
 from urllib.parse import urljoin, urlparse # provides functions for manipulating URLs
+from pyproj import err
 import requests # allows sending HTTP requests to download data
 from bs4 import BeautifulSoup # allows parsing HTML content to extract links
 from tqdm import tqdm # provides a progress bar for long-running operations
@@ -94,13 +95,13 @@ def subfolder_names(url, predicate):
 
 def target_folders():
     """Yield (rcp, member, folder_url) for every rcp/member/SUBFOLDER to visit."""
-    rcps =  rcps or subfolder_names(crawl_root, lambda n: n.startswith("rcp"))
-    print(f"RCP folders: {rcps}")
-    for rcp in rcps:
+    rcp_list = rcps or subfolder_names(crawl_root, lambda n: n.startswith("rcp"))
+    print(f"RCP folders: {rcp_list}")
+    for rcp in rcp_list:
         rcp_url = f"{crawl_root}{rcp}/"
-        members = members or subfolder_names(rcp_url, lambda n: n.isdigit())
-        print(f"  {rcp}: members {members}")
-        for member in members:
+        member_list = members or subfolder_names(rcp_url, lambda n: n.isdigit())
+        print(f"  {rcp}: members {member_list}")
+        for member in member_list:
             yield rcp, member, f"{rcp_url}{member}/{subfolder}/"
 
 
@@ -108,7 +109,7 @@ def list_files(folder_url):
     """File URLs directly inside one folder (no descending). Empty if folder is missing."""
     try:
         links = list_links(folder_url)
-    except requests.HTTPError as err:
+        except requests.RequestException as err:
         print(f"  WARNING: could not list {folder_url}: {err}")
         return []
     return [l for l in links if not l.endswith("/")]
@@ -117,7 +118,7 @@ def list_files(folder_url):
 def keep(url):
     """Filter on the file name using INCLUDE / EXCLUDE."""
     name = Path(urlparse(url).path).name
-    return all(s in name for s in include) and not any(s in name for s in EXCLUDE)
+    return all(s in name for s in include) and not any(s in name for s in exclude)
 
 # ------------------------------
 # check sizes before downloading
@@ -133,7 +134,6 @@ def remote_size(url):
 # -----------------
 # download one file
 # -----------------
-
 
 def local_path(url):
     """Mirror the remote folder structure under OUT_DIR."""
