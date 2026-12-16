@@ -16,7 +16,7 @@ from tqdm import tqdm # provides a progress bar for long-running operations
 # --------------------------------------------------------------
 
 # start from this subfolder of the CHESS-SCAPE data repository
-crawl_root = "https://dap.ceda.ac.uk/badc/deposited2021/chess-scape/data/"
+crawl_root = "https://data.ceda.ac.uk/badc/deposited2021/chess-scape/data/"
 # local directory to save the downloaded data
 
 # define subfolders
