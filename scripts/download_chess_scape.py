@@ -109,7 +109,7 @@ def list_files(folder_url):
     """File URLs directly inside one folder (no descending). Empty if folder is missing."""
     try:
         links = list_links(folder_url)
-        except requests.RequestException as err:
+    except requests.RequestException as err:
         print(f"  WARNING: could not list {folder_url}: {err}")
         return []
     return [l for l in links if not l.endswith("/")]
