@@ -29,7 +29,7 @@ dir_data = Path("data-raw/chess-scape")
 # create the local directory if it doesn't exist
 dir_data.mkdir(parents=True, exist_ok=True) 
 # keep a file only if it contains all of these strings
-include = ["_pr_", ".nc"]
+include = ["pr", ".nc"]
 exclude = []
 
 # list files and sizes only, no download, if True
@@ -50,6 +50,11 @@ session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set 
 # function to list all links 
 def list_links(url):
     """Return absolute URLs of the entries on one directory-listing page."""
+    base = urlparse(url)
+    base_path = base.path.rstrip("/") + "/"
+    allowed_hosts = {base.hostname}
+    if base.hostname == "data.ceda.ac.uk":
+        allowed_hosts.add("dap.ceda.ac.uk")
     r = None
     for attempt in range(1, retries + 1):
         time.sleep(pause)
@@ -76,7 +81,13 @@ def list_links(url):
             continue
         full = urljoin(url, href)
         # keep only links below the current folder (skips "parent directory")
-        if full.startswith(url) and full != url:
+        candidate = urlparse(full)
+        if (
+            candidate.scheme == base.scheme
+            and candidate.hostname in allowed_hosts
+            and candidate.path.startswith(base_path)
+            and candidate.path != base.path
+        ):
             links.append(full)
     return links
 
