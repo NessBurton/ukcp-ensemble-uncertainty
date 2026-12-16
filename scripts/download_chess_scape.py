@@ -49,14 +49,26 @@ session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set 
 
 # function to list all links 
 def list_links(url):
-    """Return absolute URLs of the entries on one directory-listing page.""" # docstring 
-    # test line by line
-        url = crawl_root 
-    time.sleep(pause)  
-    r = session.get(url, timeout=timeout)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
+    """Return absolute URLs of the entries on one directory-listing page."""
+    r = None
+    for attempt in range(1, retries + 1):
+        time.sleep(pause)
+        try:
+            r = session.get(url, timeout=timeout)
+        except requests.RequestException as err:
+            print(f"  request failed for {url} (attempt {attempt}/{retries}): {err}")
+            r = None
+        else:
+            if r.status_code < 500:
+                break
+            print(f"  server error {r.status_code} for {url} (attempt {attempt}/{retries})")
+        time.sleep(2 ** attempt)
 
+    if r is None:
+        raise requests.ConnectionError(f"Could not reach {url}")
+    r.raise_for_status()
+
+    soup = BeautifulSoup(r.text, "html.parser")
     links = []
     for a in soup.find_all("a", href=True):
         href = a["href"]
