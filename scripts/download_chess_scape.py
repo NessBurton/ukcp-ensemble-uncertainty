@@ -38,7 +38,7 @@ dry_run = True
 pause = 0.5
 # number of times to retry a failed request 
 retries = 3 
-timeout = (10, 120) # connect, read 
+timeout = (60, 180) # connect, read 
 
 session = requests.Session() # create a session to persist certain parameters across requests
 session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set a custom User-Agent header to identify the script to the server
