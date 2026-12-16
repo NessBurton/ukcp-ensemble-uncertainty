@@ -1,0 +1,32 @@
+name: chess-scape-precip
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+
+  # Core array / geospatial stack
+  - xarray
+  - rioxarray          # CRS handling, clipping, GeoTIFF export (brings in rasterio)
+  - geopandas          # vector boundaries, clipping polygons
+  - netcdf4            # read/write netCDF
+  - cftime             # 360-day calendar support in xarray
+  - dask               # lazy loading of many files
+  - scipy
+  - bottleneck         # faster xarray reductions
+
+  # Plotting
+  - matplotlib
+  - cartopy
+
+  # Download script
+  - requests
+  - beautifulsoup4
+  - tqdm
+
+  # Notebooks
+  - jupyterlab
+  - ipykernel
+
+  # Optional, uncomment if needed
+  # - regionmask       # zonal statistics with xarray
+  # - rasterstats      # zonal statistics (simple interface)
