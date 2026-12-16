@@ -18,11 +18,18 @@ from tqdm import tqdm # provides a progress bar for long-running operations
 # start from this subfolder of the CHESS-SCAPE data repository
 crawl_root = "https://data.ceda.ac.uk/badc/deposited2021/chess-scape/data"
 # local directory to save the downloaded data
+
+# define subfolders
+rcps = ["rcp26_bias-corrected", "rcp45_bias-corrected", "rcp60_bias-corrected", "rcp85_bias-corrected"]
+members = ["01", "04", "06", "15"]
+
+subfolder = "annual" # choose this level inside every rcp/member combo
+
 dir_data = Path("data-raw/chess-scape") 
 # create the local directory if it doesn't exist
 dir_data.mkdir(parents=True, exist_ok=True) 
 # keep a file only if it contains all of these strings
-include = ["_pr_", ".nc", "annual"]
+include = ["_pr_", ".nc"]
 
 # only go through this many levels of subfolders when crawling the website
 max_depth = 4
