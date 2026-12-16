@@ -48,42 +48,62 @@ session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set 
 # crawl directory listings
 # ------------------------
 
-# find all files in the directory listing, recursively, up to max_depth levels deep
 def list_links(url):
     """Return absolute URLs of the entries on one directory-listing page."""
+    time.sleep(pause)  # be nice to the server
     r = session.get(url, timeout=timeout)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
 
-
-    links = [] 
+    links = []
     for a in soup.find_all("a", href=True):
         href = a["href"]
-        # skip sort links, anchors, and absolute links to other places
         if href.startswith(("?", "#", "mailto:")):
             continue
         full = urljoin(url, href)
-        # only keep links that sit below the current folder (skips "parent directory")
+        # keep only links below the current folder (skips "parent directory")
         if full.startswith(url) and full != url:
             links.append(full)
     return links
 
-def crawl(url, depth=0):
-    """Recursively yield file URLs below `url`."""
-    if depth > max_depth:
-        return
-    time.sleep(pause)
+
+def subfolder_names(url, predicate):
+    """Names of the immediate sub-folders of `url` that satisfy `predicate(name)`."""
+    names = []
     for link in list_links(url):
         if link.endswith("/"):
-            yield from crawl(link, depth + 1)
-        else:
-            yield link
+            name = link.rstrip("/").split("/")[-1]
+            if predicate(name):
+                names.append(name)
+    return sorted(names)
+
+
+def target_folders():
+    """Yield (rcp, member, folder_url) for every rcp/member/SUBFOLDER to visit."""
+    rcps =  rcps or subfolder_names(crawl_root, lambda n: n.startswith("rcp"))
+    print(f"RCP folders: {rcps}")
+    for rcp in rcps:
+        rcp_url = f"{crawl_root}{rcp}/"
+        members = members or subfolder_names(rcp_url, lambda n: n.isdigit())
+        print(f"  {rcp}: members {members}")
+        for member in members:
+            yield rcp, member, f"{rcp_url}{member}/{subfolder}/"
+
+
+def list_files(folder_url):
+    """File URLs directly inside one folder (no descending). Empty if folder is missing."""
+    try:
+        links = list_links(folder_url)
+    except requests.HTTPError as err:
+        print(f"  WARNING: could not list {folder_url}: {err}")
+        return []
+    return [l for l in links if not l.endswith("/")]
 
 
 def keep(url):
     """Filter on the file name using INCLUDE / EXCLUDE."""
     name = Path(urlparse(url).path).name
-    return all(s in name for s in include)
+    return all(s in name for s in include) and not any(s in name for s in EXCLUDE)
 
 # ------------------------------
 # check sizes before downloading
