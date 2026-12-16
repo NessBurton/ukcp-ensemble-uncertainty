@@ -186,9 +186,17 @@ def check_file(path):
 # ----
 
 def main():
-    print(f"Crawling {crawl_root} (max depth {max_depth}) ...")
-    urls = [u for u in crawl(crawl_root) if keep(u)]
-    print(f"{len(urls)} files match the filters")
+    urls = []
+    print("Finding folders and files ...")
+    for rcp, member, folder in target_folders():
+        files = [u for u in list_files(folder) if keep(u)]
+        print(f"    {rcp}/{member}/{subfolder}: {len(files)} matching files")
+        urls.extend(files)
+        
+        print(f"\n{len(urls)} files match the filters in total")
+        if not urls:
+            print("Nothing to do - check the folder names and the include/exclude strings.")
+            return
 
     sizes = []
     for u in urls:
@@ -199,7 +207,7 @@ def main():
     if dry_run:
         for u, s in zip(urls, sizes):
             print(f"{s / 1e6:9.1f} MB  {u}")
-        print("\nDRY_RUN is True - nothing downloaded. Set it to False to download.")
+        print("\n dry_run is True - nothing downloaded. Set it to False to download.")
         return
 
     downloaded = []
