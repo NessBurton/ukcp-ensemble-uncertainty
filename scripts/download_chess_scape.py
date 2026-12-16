@@ -39,7 +39,7 @@ dry_run = True
 pause = 0.5
 # number of times to retry a failed request 
 retries = 3 
-timeout = 60 
+timeout = 120 
 
 session = requests.Session() # create a session to persist certain parameters across requests
 session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set a custom User-Agent header to identify the script to the server
@@ -48,9 +48,12 @@ session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set 
 # crawl directory listings
 # ------------------------
 
+# function to list all links 
 def list_links(url):
+    # test line by line
+    url = crawl_root 
     """Return absolute URLs of the entries on one directory-listing page."""
-    time.sleep(pause)  # be nice to the server
+    time.sleep(pause)  
     r = session.get(url, timeout=timeout)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
