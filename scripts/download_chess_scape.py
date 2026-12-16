@@ -33,7 +33,7 @@ include = ["pr", ".nc"]
 exclude = []
 
 # list files and sizes only, no download, if True
-dry_run = True
+dry_run = False
 # don't be mean to the server, define seconds to wait between requests
 pause = 0.5
 # number of times to retry a failed request 
