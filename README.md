@@ -7,7 +7,7 @@ This is a Python re-implementation of a method I originally developed in R for t
 ## Background
 In the original B4EST analysis, predictions of tree performance (height) in Sweden using climate data from five different GCMs were reclassified against a threshold and mapped to show how many models agreed. This repository aims to apply the same idea to precipitation across the ensemble members and emissions scenarios in CHESS-SCAPE, using Python instead of R.
 
-Once I'm familiar with the data, I need to decide on what I'm interested in understanding about the uncertainty of precipitation projects. Options:
+Once I'm familiar with the data, I need to decide on what I'm interested in understanding about the uncertainty of precipitation projections. Options:
 - Set a threshold e.g. areas which exceed x mm rainfall
 - Percentage change from baseline e.g. areas which agree on exceeding a 1980-1999 baseline by x %
 - Sign agreement e.g. areas where all four members agree on an increase (or decrease)
