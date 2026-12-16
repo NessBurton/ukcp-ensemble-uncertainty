@@ -22,10 +22,10 @@ dir_data = Path("data-raw/chess-scape")
 # create the local directory if it doesn't exist
 dir_data.mkdir(parents=True, exist_ok=True) 
 # keep a file only if it contains all of these strings
-include = ["pr", ".nc", "annual"]
+include = ["_pr_", ".nc", "annual"]
 
 # only go through this many levels of subfolders when crawling the website
-max_depth = 5
+max_depth = 4
 # list files and sizes only, no download, if True
 dry_run = True
 # don't be mean to the server, define seconds to wait between requests
