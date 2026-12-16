@@ -27,12 +27,12 @@ Met Office Hadley Centre (2018): UKCP18 Regional Projections on a 12km grid over
 Data are not stored in this repository.
 
 ## Roadmap
-[] Develop, test and finalise a download script
-[] Inspect one file & build understanding of data structure etc.
-[] Build an array
-[] Reproduce a simple agreement map for a single RCP
-[] Extend to all RCPs - consider comparing between seasons and/or bias-corrected vs. uncorrected data
-[] Possibly calculate zonal summaries by region e.g. counties/catchments
+- [] Develop, test and finalise a download script
+- [] Inspect one file & build understanding of data structure etc.
+- [] Build an array
+- [] Reproduce a simple agreement map for a single RCP
+- [] Extend to all RCPs - consider comparing between seasons and/or bias-corrected vs. uncorrected data
+- [] Possibly calculate zonal summaries by region e.g. counties/catchments
 
 ## Acknowledgements
 I developed the original R method within the [B4EST project](https://b4est.eu/) (Adaptive Breeding for Better Forests). CHESS-SCAPE data produced by UKCEH and distributed by CEDA.
