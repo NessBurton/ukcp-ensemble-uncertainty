@@ -88,3 +88,90 @@ def remote_size(url):
     r.raise_for_status()
     size = r.headers.get("Content-Length")
     return int(size) if size else None
+
+# -----------------
+# download one file
+# -----------------
+
+
+def local_path(url):
+    """Mirror the remote folder structure under OUT_DIR."""
+    rel = urlparse(url).path.replace(urlparse(crawl_root).path, "", 1)
+    return dir_data / rel
+
+
+def download_file(url):
+    dest = local_path(url)
+    if dest.exists():
+        return dest  # already downloaded
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+
+    for attempt in range(1, retries + 1):
+        try:
+            with session.get(url, stream=True, timeout=timeout) as r:
+                r.raise_for_status()
+                total = int(r.headers.get("Content-Length", 0)) or None
+                with open(tmp, "wb") as f, tqdm(
+                    total=total, unit="B", unit_scale=True,
+                    desc=dest.name, leave=False,
+                ) as bar:
+                    for chunk in r.iter_content(chunk_size=1024 * 1024):
+                        f.write(chunk)
+                        bar.update(len(chunk))
+            tmp.rename(dest)  # only rename once the download completed
+            return dest
+        except (requests.RequestException, OSError) as err:
+            print(f"  attempt {attempt}/{retries} failed for {dest.name}: {err}")
+            time.sleep(2 ** attempt)  # back off: 2s, 4s, 8s
+    print(f"  GIVING UP on {url}")
+    return None
+
+
+# ---------------------------------------------
+# check a downloaded file opens and looks right
+# ---------------------------------------------
+
+def check_file(path):
+    import xarray as xr
+    with xr.open_dataset(path, use_cftime=True) as ds:  # 360-day calendar
+        print(ds)
+        if "pr" in ds:
+            print("pr units:", ds["pr"].attrs.get("units"))
+
+
+# ----
+# main program
+# ----
+
+def main():
+    print(f"Crawling {crawl_root} (max depth {max_depth}) ...")
+    urls = [u for u in crawl(crawl_root) if keep(u)]
+    print(f"{len(urls)} files match the filters")
+
+    sizes = []
+    for u in urls:
+        time.sleep(pause)
+        sizes.append(remote_size(u) or 0)
+    print(f"Total size: {sum(sizes) / 1e9:.2f} GB")
+
+    if dry_run:
+        for u, s in zip(urls, sizes):
+            print(f"{s / 1e6:9.1f} MB  {u}")
+        print("\nDRY_RUN is True - nothing downloaded. Set it to False to download.")
+        return
+
+    downloaded = []
+    for u in tqdm(urls, desc="files"):
+        p = download_file(u)
+        if p:
+            downloaded.append(p)
+
+    if downloaded:
+        print("\nChecking the first downloaded file:")
+        check_file(downloaded[0])
+
+
+if __name__ == "__main__":
+    main()
+
