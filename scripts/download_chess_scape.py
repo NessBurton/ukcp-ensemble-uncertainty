@@ -7,7 +7,6 @@
 import time # adds delay between requests to avoid overwhelming the server
 from pathlib import Path # provides an object-oriented interface for working with file paths
 from urllib.parse import urljoin, urlparse # provides functions for manipulating URLs
-from pyproj import err
 import requests # allows sending HTTP requests to download data
 from bs4 import BeautifulSoup # allows parsing HTML content to extract links
 from tqdm import tqdm # provides a progress bar for long-running operations
