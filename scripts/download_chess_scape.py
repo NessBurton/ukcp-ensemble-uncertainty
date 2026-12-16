@@ -30,16 +30,15 @@ dir_data = Path("data-raw/chess-scape")
 dir_data.mkdir(parents=True, exist_ok=True) 
 # keep a file only if it contains all of these strings
 include = ["_pr_", ".nc"]
+exclude = []
 
-# only go through this many levels of subfolders when crawling the website
-max_depth = 4
 # list files and sizes only, no download, if True
 dry_run = True
 # don't be mean to the server, define seconds to wait between requests
 pause = 0.5
 # number of times to retry a failed request 
 retries = 3 
-timeout = 120 
+timeout = (10, 120) # connect, read 
 
 session = requests.Session() # create a session to persist certain parameters across requests
 session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set a custom User-Agent header to identify the script to the server
@@ -50,9 +49,9 @@ session.headers.update({"User-Agent": "chess-scape-download-script/0.1"}) # set 
 
 # function to list all links 
 def list_links(url):
+    """Return absolute URLs of the entries on one directory-listing page.""" # docstring 
     # test line by line
-    url = crawl_root 
-    """Return absolute URLs of the entries on one directory-listing page."""
+        url = crawl_root 
     time.sleep(pause)  
     r = session.get(url, timeout=timeout)
     r.raise_for_status()
