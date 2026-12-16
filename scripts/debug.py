@@ -2,7 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 
 url = "https://data.ceda.ac.uk/badc/deposited2021/chess-scape/data/rcp26_bias-corrected/01/annual/"
-r = requests.get(url, timeout=(10, 120))
+r = requests.get(url, timeout=(60, 180))
 print(r.status_code, r.url)           # did it redirect somewhere else?
 print(len(r.text))
 soup = BeautifulSoup(r.text, "html.parser")
