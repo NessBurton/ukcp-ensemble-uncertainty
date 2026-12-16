@@ -32,7 +32,7 @@ Data are not stored in this repository.
 - [ ] Build an array
 - [ ] Reproduce a simple agreement map for a single RCP
 - [ ] Extend to all RCPs - consider comparing between seasons and/or bias-corrected vs. uncorrected data
-- [] Possibly calculate zonal summaries by region e.g. counties/catchments
+- [ ] Possibly calculate zonal summaries by region e.g. counties/catchments
 
 ## Acknowledgements
 I developed the original R method within the [B4EST project](https://b4est.eu/) (Adaptive Breeding for Better Forests). CHESS-SCAPE data produced by UKCEH and distributed by CEDA.
