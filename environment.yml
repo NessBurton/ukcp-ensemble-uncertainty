@@ -13,6 +13,7 @@ dependencies:
   - dask               # lazy loading of many files
   - scipy
   - bottleneck         # faster xarray reductions
+  - pyarrow
 
   # Plotting
   - matplotlib
