@@ -5,6 +5,7 @@
 # ----------------
 
 from pathlib import Path
+from pickle import TRUE
 import xarray as xr
 
 # ------------
@@ -14,6 +15,25 @@ import xarray as xr
 dir_data = Path("data-raw/chess-scape")
 variable = "pr"
 file_pattern = "*_pr_*.nc"
+
+# ----------------------------
+# have a look at one file only
+# ----------------------------
+
+ds = xr.open_dataset(dir_data / "rcp26_bias-corrected" / "01" / "annual" / "chess-scape_rcp26_bias-corrected_01_pr_uk_1km_annual_19801201-20801130.nc", decode_times = xr.coders.CFDatetimeCoder(use_cftime=True))
+
+print("\n--- whole dataset ---")
+print(ds)
+print("\ndimensions:", dict(ds.sizes))
+print("data variables:", list(ds.data_vars))
+print("coordinates:", list(ds.coords))
+print("global attributes (first few):", dict(list(ds.attrs.items())[:5]))
+
+da = ds[variable] # select precipitation variable
+
+# check data quality
+print("\nmin / mean / max:", float(da.min()), float(da.mean()), float(da.max()))
+print("fraction of NaN cells:", float(da.isnull().mean()))
 
 # -----------------------------------
 # find and group the downloaded files
